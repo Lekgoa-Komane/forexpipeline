@@ -138,14 +138,19 @@ list(
   ),
   # Web scrape futures data from stooq website
   targets::tar_target(
+  name = stooq_data,
+  command = {
+    res <- extract_daily_data(stooq_meta, stooq_paths, config)
+    if (is.null(res)) stop("Scrape failed for ", stooq_meta$ticker)
+    res
+  },
+  pattern = map(stooq_meta, stooq_paths),
+  iteration = "list",
+  error = "continue",
+  cue = tarchetypes::tar_cue_age(
     name = stooq_data,
-    command = extract_daily_data(stooq_meta, stooq_paths, config),
-    pattern = map(stooq_meta, stooq_paths),
-    iteration = "list",
-    cue = tarchetypes::tar_cue_age(
-      name = stooq_data,
-      age = as.difftime(6, units = "days")
-    )
+    age = as.difftime(6, units = "days")
+  )
   ),
   # extract required data from the database
   targets::tar_target(
