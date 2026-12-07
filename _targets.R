@@ -50,6 +50,9 @@ targets::tar_source()
 
 # Replace the target list below with your own:
 list(
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  # FOREXDATASETS PACKAGE TARGETS
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   targets::tar_target(
     # Track the configuration file as a file target
     # so the pipeline reruns when the YAML changes.
@@ -67,9 +70,9 @@ list(
     name = ticker_meta,
     command = ticker_metadata(config)
   ),
-  # ==============================
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   # C.O.T REPORT TARGET
-  # ==============================
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   targets::tar_target(
     name = cot_report,
     command = cot_pipeline(config),
@@ -78,9 +81,9 @@ list(
       age = as.difftime(6, units = "days")
     )
   ),
-  # ==============================
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   # EXTRACTION STAGE TARGETS
-  # ==============================
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   # Filtered h1 metadata as its own target (static, no pattern)
   tar_target(
     name = h1_meta,
@@ -170,9 +173,9 @@ list(
     name = daily_table,
     command = data.table::rbindlist(daily_list, use.names = TRUE, fill = TRUE)
   ),
-  # ==============================
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   # UPDATE STAGE TARGETS
-  # ==============================
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   targets::tar_target(
     name = h1_data,
     command = update_h1_data(h1_table, config)
@@ -192,72 +195,9 @@ list(
     name = weekly_data,
     command = aggregate_daily_to_weekly(daily_data, config)
   ),
-  # ==============================
-  # FOREXENGINE TARGETS
-  # ==============================
-  # # 1. Institutional Mapping per timeframe (consuming saved/updated datasets)
-  # targets::tar_target(
-  #   name = weekly_mutate,
-  #   command = institutional_mapping(
-  #     weekly_data[asset_class %in% c("Currency_Pairs", "Metals")],
-  #     config
-  #   )
-  # ),
-  # targets::tar_target(
-  #   name = daily_mutate,
-  #   command = institutional_mapping(
-  #     daily_data[asset_class %in% c("Currency_Pairs", "Metals")],
-  #     config
-  #   )
-  # ),
-  # targets::tar_target(
-  #   name = h4_mutate,
-  #   command = institutional_mapping(
-  #     h4_data[asset_class %in% c("Currency_Pairs", "Metals")],
-  #     config
-  #   )
-  # ),
-  # targets::tar_target(
-  #   name = h1_mutate,
-  #   command = institutional_mapping(
-  #     h1_data[asset_class %in% c("Currency_Pairs", "Metals")],
-  #     config
-  #   )
-  # ),
-  # # 2. Reversal Watch Computation
-  # targets::tar_target(
-  #   name = reversal_watch,
-  #   command = compute_reversal_watch(
-  #     weekly_mutated = weekly_mutate,
-  #     daily_mutated = daily_mutate,
-  #     h4_mutated = h4_mutate,
-  #     h1_mutated = h1_mutate
-  #   )
-  # ),
-  # # 3. Market Context & Execution Table Generation
-  # targets::tar_target(
-  #   name = market_context_result,
-  #   command = market_context(
-  #     weekly_mutate = weekly_mutate,
-  #     daily_mutate = daily_mutate,
-  #     h4_mutate = h4_mutate,
-  #     h1_mutate = h1_mutate,
-  #     reversal_watch = reversal_watch,
-  #     config = config
-  #   )
-  # ),
-  # # 4. Signals Generation & Backtest Analysis
-  # targets::tar_target(
-  #   name = signals_result,
-  #   command = signals_generator(market_context_result, config)
-  # ),
-  # targets::tar_target(
-  #   name = backtest_results,
-  #   command = backtest_analysis(signals_result, config)
-  # ),
-  # ==============================
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   # FOREXDATASETS PARQUET STORAGE TARGETS
-  # ==============================
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   targets::tar_target(
     name = save_h1_data,
     command = save_dataset(h1_data, config),
@@ -298,9 +238,97 @@ list(
       age = as.difftime(6, units = "days")
     )
   )
-  # ==============================
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  # FOREXENGINE PACKAGE TARGETS
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  # # Track the configuration file as a file target
+  # # so the pipeline reruns when the YAML changes.
+  # targets::tar_target(
+  #   name = _engine_config_path,
+  #   command = system.file(
+  #     "extdata",
+  #     "engine_config.yml",
+  #     package = "forexengine"
+  #   ),
+  #   format = "file"
+  # ),
+  # # Load and validate the configuration
+  # targets::tar_target(
+  #   name = engine_config,
+  #   command = load_config(engine_config_path)
+  # ),
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  # INSTITUTIONAL MAPPING TARGETS
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  # # 1. Institutional Mapping per timeframe (consuming saved/updated datasets)
+  # targets::tar_target(
+  #   name = weekly_mutate,
+  #   command = institutional_mapping(
+  #     weekly_data[asset_class %in% c("Currency_Pairs", "Metals")],
+  #     engine_config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = daily_mutate,
+  #   command = institutional_mapping(
+  #     daily_data[asset_class %in% c("Currency_Pairs", "Metals")],
+  #     engine_config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = h4_mutate,
+  #   command = institutional_mapping(
+  #     h4_data[asset_class %in% c("Currency_Pairs", "Metals")],
+  #     engine_config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = h1_mutate,
+  #   command = institutional_mapping(
+  #     h1_data[asset_class %in% c("Currency_Pairs", "Metals")],
+  #     engine_config
+  #   )
+  # ),
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  # REVERSAL WATCH & MARKET CONTEXT TARGETS
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  # # 2. Reversal Watch Computation
+  # targets::tar_target(
+  #   name = reversal_watch,
+  #   command = compute_reversal_watch(
+  #     weekly_mutated = weekly_mutate,
+  #     daily_mutated = daily_mutate,
+  #     h4_mutated = h4_mutate,
+  #     h1_mutated = h1_mutate
+  #   )
+  # ),
+  # # 3. Market Context & Execution Table Generation
+  # targets::tar_target(
+  #   name = market_context_result,
+  #   command = market_context(
+  #     weekly_mutate = weekly_mutate,
+  #     daily_mutate = daily_mutate,
+  #     h4_mutate = h4_mutate,
+  #     h1_mutate = h1_mutate,
+  #     reversal_watch = reversal_watch,
+  #     engine_config = engine_config
+  #   )
+  # ),
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  # SIGNALS LOG & BACTEST ANALYSIS TARGETS
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  # # 4. Signals Generation & Backtest Analysis
+  # targets::tar_target(
+  #   name = signals_result,
+  #   command = signals_generator(market_context_result, engine_config)
+  # ),
+  # targets::tar_target(
+  #   name = backtest_results,
+  #   command = backtest_analysis(signals_result, engine_config)
+  # ),
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   # FOREXENGINE PARQUET STORAGE TARGETS
-  # ==============================
+  # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   # # Save registry tables or engine results using forexengine's `save_result()`
   # targets::tar_target(
   #   name = save_weekly_registry,
