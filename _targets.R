@@ -138,19 +138,21 @@ list(
   ),
   # Web scrape futures data from stooq website
   targets::tar_target(
-  name = stooq_data,
-  command = {
-    res <- extract_daily_data(stooq_meta, stooq_paths, config)
-    if (is.null(res)) stop("Scrape failed for ", stooq_meta$ticker)
-    res
-  },
-  pattern = map(stooq_meta, stooq_paths),
-  iteration = "list",
-  error = "continue",
-  cue = tarchetypes::tar_cue_age(
     name = stooq_data,
-    age = as.difftime(6, units = "days")
-  )
+    command = {
+      res <- extract_daily_data(stooq_meta, stooq_paths, config)
+      if (is.null(res)) {
+        stop("Scrape failed for ", stooq_meta$ticker)
+      }
+      res
+    },
+    pattern = map(stooq_meta, stooq_paths),
+    iteration = "list",
+    error = "continue",
+    cue = tarchetypes::tar_cue_age(
+      name = stooq_data,
+      age = as.difftime(6, units = "days")
+    )
   ),
   # extract required data from the database
   targets::tar_target(
@@ -193,66 +195,66 @@ list(
   # ==============================
   # FOREXENGINE TARGETS
   # ==============================
-  # 1. Institutional Mapping per timeframe (consuming saved/updated datasets)
-  targets::tar_target(
-    name = weekly_mutate,
-    command = institutional_mapping(
-      weekly_data[asset_class %in% c("Currency_Pairs", "Metals")],
-      config
-    )
-  ),
-  targets::tar_target(
-    name = daily_mutate,
-    command = institutional_mapping(
-      daily_data[asset_class %in% c("Currency_Pairs", "Metals")],
-      config
-    )
-  ),
-  targets::tar_target(
-    name = h4_mutate,
-    command = institutional_mapping(
-      h4_data[asset_class %in% c("Currency_Pairs", "Metals")],
-      config
-    )
-  ),
-  targets::tar_target(
-    name = h1_mutate,
-    command = institutional_mapping(
-      h1_data[asset_class %in% c("Currency_Pairs", "Metals")],
-      config
-    )
-  ),
-  # 2. Reversal Watch Computation
-  targets::tar_target(
-    name = reversal_watch,
-    command = compute_reversal_watch(
-      weekly_mutated = weekly_mutate,
-      daily_mutated = daily_mutate,
-      h4_mutated = h4_mutate,
-      h1_mutated = h1_mutate
-    )
-  ),
-  # 3. Market Context & Execution Table Generation
-  targets::tar_target(
-    name = market_context_result,
-    command = market_context(
-      weekly_mutate = weekly_mutate,
-      daily_mutate = daily_mutate,
-      h4_mutate = h4_mutate,
-      h1_mutate = h1_mutate,
-      reversal_watch = reversal_watch,
-      config = config
-    )
-  ),
-  # 4. Signals Generation & Backtest Analysis
-  targets::tar_target(
-    name = signals_result,
-    command = signals_generator(market_context_result, config)
-  ),
-  targets::tar_target(
-    name = backtest_results,
-    command = backtest_analysis(signals_result, config)
-  ),
+  # # 1. Institutional Mapping per timeframe (consuming saved/updated datasets)
+  # targets::tar_target(
+  #   name = weekly_mutate,
+  #   command = institutional_mapping(
+  #     weekly_data[asset_class %in% c("Currency_Pairs", "Metals")],
+  #     config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = daily_mutate,
+  #   command = institutional_mapping(
+  #     daily_data[asset_class %in% c("Currency_Pairs", "Metals")],
+  #     config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = h4_mutate,
+  #   command = institutional_mapping(
+  #     h4_data[asset_class %in% c("Currency_Pairs", "Metals")],
+  #     config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = h1_mutate,
+  #   command = institutional_mapping(
+  #     h1_data[asset_class %in% c("Currency_Pairs", "Metals")],
+  #     config
+  #   )
+  # ),
+  # # 2. Reversal Watch Computation
+  # targets::tar_target(
+  #   name = reversal_watch,
+  #   command = compute_reversal_watch(
+  #     weekly_mutated = weekly_mutate,
+  #     daily_mutated = daily_mutate,
+  #     h4_mutated = h4_mutate,
+  #     h1_mutated = h1_mutate
+  #   )
+  # ),
+  # # 3. Market Context & Execution Table Generation
+  # targets::tar_target(
+  #   name = market_context_result,
+  #   command = market_context(
+  #     weekly_mutate = weekly_mutate,
+  #     daily_mutate = daily_mutate,
+  #     h4_mutate = h4_mutate,
+  #     h1_mutate = h1_mutate,
+  #     reversal_watch = reversal_watch,
+  #     config = config
+  #   )
+  # ),
+  # # 4. Signals Generation & Backtest Analysis
+  # targets::tar_target(
+  #   name = signals_result,
+  #   command = signals_generator(market_context_result, config)
+  # ),
+  # targets::tar_target(
+  #   name = backtest_results,
+  #   command = backtest_analysis(signals_result, config)
+  # ),
   # ==============================
   # FOREXDATASETS PARQUET STORAGE TARGETS
   # ==============================
@@ -295,108 +297,108 @@ list(
       name = save_cot_data,
       age = as.difftime(6, units = "days")
     )
-  ),
+  )
   # ==============================
   # FOREXENGINE PARQUET STORAGE TARGETS
   # ==============================
-  # Save registry tables or engine results using forexengine's `save_result()`
-  targets::tar_target(
-    name = save_weekly_registry,
-    command = save_result(
-      weekly_mutate$weekly_registry,
-      table = "registry",
-      config = config
-    )
-  ),
-  targets::tar_target(
-    name = save_daily_registry,
-    command = save_result(
-      daily_mutate$daily_registry,
-      table = "registry",
-      config = config
-    )
-  ),
-  targets::tar_target(
-    name = save_h4_registry,
-    command = save_result(
-      h4_mutate$h4_registry,
-      table = "registry",
-      config = config
-    )
-  ),
-  targets::tar_target(
-    name = save_h1_registry,
-    command = save_result(
-      h1_mutate$h1_registry,
-      table = "registry",
-      config = config
-    )
-  ),
-  # save reversal watch tables using forexengine's `save_result()`
-  targets::tar_target(
-    name = save_weekly_rev_watch,
-    command = save_result(
-      reversal_watch$weekly_final_dt,
-      table = "reversal_watch",
-      config = config
-    )
-  ),
-  targets::tar_target(
-    name = save_daily_rev_watch,
-    command = save_result(
-      reversal_watch$daily_final_dt,
-      table = "reversal_watch",
-      config = config
-    )
-  ),
-  # save bos_choch tables using forexengine's `save_result()`
-  targets::tar_target(
-    name = save_weekly_boschoch,
-    command = save_result(
-      weekly_mutate$weekly_data,
-      table = "bos_choch",
-      config = config
-    )
-  ),
-  targets::tar_target(
-    name = save_daily_boschoch,
-    command = save_result(
-      daily_mutate$daily_data,
-      table = "bos_choch",
-      config = config
-    )
-  ),
-  targets::tar_target(
-    name = save_h4_boschoch,
-    command = save_result(
-      h4_mutate$h4_data,
-      table = "bos_choch",
-      config = config
-    )
-  ),
-  targets::tar_target(
-    name = save_h1_boschoch,
-    command = save_result(
-      h1_mutate$h1_data,
-      table = "bos_choch",
-      config = config
-    )
-  ),
-  # Sync the backtest results to your SQLite trading journal database
-  targets::tar_target(
-    name = journal_sync,
-    command = {
-      con <- connect_journal_db(config)
-      on.exit(dbDisconnect(con), add = TRUE)
-      sync_journal_from_bt(con, backtest_results)
-    }
-  ),
-  targets::tar_target(
-    name = paper_trade_sync,
-    command = {
-      con <- init_paper_trading_db(config)
-      on.exit(dbDisconnect(con), add = TRUE)
-      get_paper_trades(con)
-    }
-  )
+  # # Save registry tables or engine results using forexengine's `save_result()`
+  # targets::tar_target(
+  #   name = save_weekly_registry,
+  #   command = save_result(
+  #     weekly_mutate$weekly_registry,
+  #     table = "registry",
+  #     config = config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = save_daily_registry,
+  #   command = save_result(
+  #     daily_mutate$daily_registry,
+  #     table = "registry",
+  #     config = config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = save_h4_registry,
+  #   command = save_result(
+  #     h4_mutate$h4_registry,
+  #     table = "registry",
+  #     config = config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = save_h1_registry,
+  #   command = save_result(
+  #     h1_mutate$h1_registry,
+  #     table = "registry",
+  #     config = config
+  #   )
+  # ),
+  # # save reversal watch tables using forexengine's `save_result()`
+  # targets::tar_target(
+  #   name = save_weekly_rev_watch,
+  #   command = save_result(
+  #     reversal_watch$weekly_final_dt,
+  #     table = "reversal_watch",
+  #     config = config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = save_daily_rev_watch,
+  #   command = save_result(
+  #     reversal_watch$daily_final_dt,
+  #     table = "reversal_watch",
+  #     config = config
+  #   )
+  # ),
+  # # save bos_choch tables using forexengine's `save_result()`
+  # targets::tar_target(
+  #   name = save_weekly_boschoch,
+  #   command = save_result(
+  #     weekly_mutate$weekly_data,
+  #     table = "bos_choch",
+  #     config = config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = save_daily_boschoch,
+  #   command = save_result(
+  #     daily_mutate$daily_data,
+  #     table = "bos_choch",
+  #     config = config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = save_h4_boschoch,
+  #   command = save_result(
+  #     h4_mutate$h4_data,
+  #     table = "bos_choch",
+  #     config = config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = save_h1_boschoch,
+  #   command = save_result(
+  #     h1_mutate$h1_data,
+  #     table = "bos_choch",
+  #     config = config
+  #   )
+  # ),
+  # # Sync the backtest results to your SQLite trading journal database
+  # targets::tar_target(
+  #   name = journal_sync,
+  #   command = {
+  #     con <- connect_journal_db(config)
+  #     on.exit(dbDisconnect(con), add = TRUE)
+  #     sync_journal_from_bt(con, backtest_results)
+  #   }
+  # ),
+  # targets::tar_target(
+  #   name = paper_trade_sync,
+  #   command = {
+  #     con <- init_paper_trading_db(config)
+  #     on.exit(dbDisconnect(con), add = TRUE)
+  #     get_paper_trades(con)
+  #   }
+  # )
 )
