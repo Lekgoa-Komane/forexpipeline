@@ -262,28 +262,28 @@ list(
   # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   # # 1. Institutional Mapping per timeframe (consuming saved/updated datasets)
   # targets::tar_target(
-  #   name = weekly_mutate,
+  #   name = weekly_smc,
   #   command = institutional_mapping(
   #     weekly_data[asset_class %in% c("Currency_Pairs", "Metals")],
   #     engine_config
   #   )
   # ),
   # targets::tar_target(
-  #   name = daily_mutate,
+  #   name = daily_smc,
   #   command = institutional_mapping(
   #     daily_data[asset_class %in% c("Currency_Pairs", "Metals")],
   #     engine_config
   #   )
   # ),
   # targets::tar_target(
-  #   name = h4_mutate,
+  #   name = h4_smc,
   #   command = institutional_mapping(
   #     h4_data[asset_class %in% c("Currency_Pairs", "Metals")],
   #     engine_config
   #   )
   # ),
   # targets::tar_target(
-  #   name = h1_mutate,
+  #   name = h1_smc,
   #   command = institutional_mapping(
   #     h1_data[asset_class %in% c("Currency_Pairs", "Metals")],
   #     engine_config
@@ -296,20 +296,20 @@ list(
   # targets::tar_target(
   #   name = reversal_watch,
   #   command = compute_reversal_watch(
-  #     weekly_mutated = weekly_mutate,
-  #     daily_mutated = daily_mutate,
-  #     h4_mutated = h4_mutate,
-  #     h1_mutated = h1_mutate
+  #     weekly_smcd = weekly_smc,
+  #     daily_smcd = daily_smc,
+  #     h4_smcd = h4_smc,
+  #     h1_smcd = h1_smc
   #   )
   # ),
   # # 3. Market Context & Execution Table Generation
   # targets::tar_target(
   #   name = market_context_result,
   #   command = market_context(
-  #     weekly_mutate = weekly_mutate,
-  #     daily_mutate = daily_mutate,
-  #     h4_mutate = h4_mutate,
-  #     h1_mutate = h1_mutate,
+  #     weekly_smc = weekly_smc,
+  #     daily_smc = daily_smc,
+  #     h4_smc = h4_smc,
+  #     h1_smc = h1_smc,
   #     reversal_watch = reversal_watch,
   #     engine_config = engine_config
   #   )
@@ -333,7 +333,7 @@ list(
   # targets::tar_target(
   #   name = save_weekly_registry,
   #   command = save_result(
-  #     weekly_mutate$weekly_registry,
+  #     weekly_smc$weekly_registry,
   #     table = "registry",
   #     config = config
   #   )
@@ -341,7 +341,7 @@ list(
   # targets::tar_target(
   #   name = save_daily_registry,
   #   command = save_result(
-  #     daily_mutate$daily_registry,
+  #     daily_smc$daily_registry,
   #     table = "registry",
   #     config = config
   #   )
@@ -349,7 +349,7 @@ list(
   # targets::tar_target(
   #   name = save_h4_registry,
   #   command = save_result(
-  #     h4_mutate$h4_registry,
+  #     h4_smc$h4_registry,
   #     table = "registry",
   #     config = config
   #   )
@@ -357,7 +357,7 @@ list(
   # targets::tar_target(
   #   name = save_h1_registry,
   #   command = save_result(
-  #     h1_mutate$h1_registry,
+  #     h1_smc$h1_registry,
   #     table = "registry",
   #     config = config
   #   )
@@ -383,7 +383,7 @@ list(
   # targets::tar_target(
   #   name = save_weekly_boschoch,
   #   command = save_result(
-  #     weekly_mutate$weekly_data,
+  #     weekly_smc$weekly_data,
   #     table = "bos_choch",
   #     config = config
   #   )
@@ -391,7 +391,7 @@ list(
   # targets::tar_target(
   #   name = save_daily_boschoch,
   #   command = save_result(
-  #     daily_mutate$daily_data,
+  #     daily_smc$daily_data,
   #     table = "bos_choch",
   #     config = config
   #   )
@@ -399,7 +399,7 @@ list(
   # targets::tar_target(
   #   name = save_h4_boschoch,
   #   command = save_result(
-  #     h4_mutate$h4_data,
+  #     h4_smc$h4_data,
   #     table = "bos_choch",
   #     config = config
   #   )
@@ -407,7 +407,7 @@ list(
   # targets::tar_target(
   #   name = save_h1_boschoch,
   #   command = save_result(
-  #     h1_mutate$h1_data,
+  #     h1_smc$h1_data,
   #     table = "bos_choch",
   #     config = config
   #   )
