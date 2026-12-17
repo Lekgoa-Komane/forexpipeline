@@ -292,14 +292,26 @@ list(
   # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   # REVERSAL WATCH & MARKET CONTEXT TARGETS
   # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  # # 2b. Reversal alarms (new). The lookbacks come from the engine_config file.
+  # targets::tar_target(
+  #   name = reversal_alarms,
+  #   command = compute_reversal_alarms(
+  #     weekly_mutated = weekly_smc,
+  #     daily_mutated = daily_smc,
+  #     h1_mutated = h1_smc,
+  #     weekly_lookback = engine_config$analysis$trend_filter$weekly$lookback_period,
+  #     daily_lookback = engine_config$analysis$trend_filter$daily$lookback_period
+  #   )
+  # ),
+  #
   # # 2. Reversal Watch Computation
   # targets::tar_target(
   #   name = reversal_watch,
   #   command = compute_reversal_watch(
-  #     weekly_smcd = weekly_smc,
-  #     daily_smcd = daily_smc,
-  #     h4_smcd = h4_smc,
-  #     h1_smcd = h1_smc
+  #     weekly_smc = weekly_smc,
+  #     daily_smc = daily_smc,
+  #     h4_smc = h4_smc,
+  #     h1_smc = h1_smc
   #   )
   # ),
   # # 3. Market Context & Execution Table Generation
@@ -335,7 +347,7 @@ list(
   #   command = save_result(
   #     weekly_smc$weekly_registry,
   #     table = "registry",
-  #     config = config
+  #     engine_config = engine_config
   #   )
   # ),
   # targets::tar_target(
@@ -343,7 +355,7 @@ list(
   #   command = save_result(
   #     daily_smc$daily_registry,
   #     table = "registry",
-  #     config = config
+  #     engine_config = engine_config
   #   )
   # ),
   # targets::tar_target(
@@ -351,7 +363,7 @@ list(
   #   command = save_result(
   #     h4_smc$h4_registry,
   #     table = "registry",
-  #     config = config
+  #     engine_config = engine_config
   #   )
   # ),
   # targets::tar_target(
@@ -359,16 +371,42 @@ list(
   #   command = save_result(
   #     h1_smc$h1_registry,
   #     table = "registry",
-  #     config = config
+  #     engine_config = engine_config
   #   )
   # ),
+  # # save reversal alarms/missed tables using forexengine's `save_result()`
+  # targets::tar_target(
+  #   name = save_reversal_alarms,
+  #   command = save_result(
+  #     reversal_alarms$alarms,
+  #     table = "reversal_alarms",
+  #     engine_config = engine_config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = save_weekly_reversal_missed,
+  #   command = save_result(
+  #     reversal_alarms$missed[timeframe == "weekly"],
+  #     table = "reversal_missed",
+  #     engine_config = engine_config
+  #   )
+  # ),
+  # targets::tar_target(
+  #   name = save_daily_reversal_missed,
+  #   command = save_result(
+  #     reversal_alarms$missed[timeframe == "daily"],
+  #     table = "reversal_missed",
+  #     engine_config = engine_config
+  #   )
+  # ),
+  #
   # # save reversal watch tables using forexengine's `save_result()`
   # targets::tar_target(
   #   name = save_weekly_rev_watch,
   #   command = save_result(
   #     reversal_watch$weekly_final_dt,
   #     table = "reversal_watch",
-  #     config = config
+  #     engine_config = engine_config
   #   )
   # ),
   # targets::tar_target(
@@ -376,7 +414,7 @@ list(
   #   command = save_result(
   #     reversal_watch$daily_final_dt,
   #     table = "reversal_watch",
-  #     config = config
+  #     engine_config = engine_config
   #   )
   # ),
   # # save bos_choch tables using forexengine's `save_result()`
@@ -385,7 +423,7 @@ list(
   #   command = save_result(
   #     weekly_smc$weekly_data,
   #     table = "bos_choch",
-  #     config = config
+  #     engine_config = engine_config
   #   )
   # ),
   # targets::tar_target(
@@ -393,7 +431,7 @@ list(
   #   command = save_result(
   #     daily_smc$daily_data,
   #     table = "bos_choch",
-  #     config = config
+  #     engine_config = engine_config
   #   )
   # ),
   # targets::tar_target(
@@ -401,7 +439,7 @@ list(
   #   command = save_result(
   #     h4_smc$h4_data,
   #     table = "bos_choch",
-  #     config = config
+  #     engine_config = engine_config
   #   )
   # ),
   # targets::tar_target(
@@ -409,7 +447,7 @@ list(
   #   command = save_result(
   #     h1_smc$h1_data,
   #     table = "bos_choch",
-  #     config = config
+  #     engine_config = engine_config
   #   )
   # ),
   # # Sync the backtest results to your SQLite trading journal database
